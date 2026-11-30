@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-
+using System.Collections;
 public class EnemyHealth : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 30;                //초기 최대 체력
@@ -10,6 +10,9 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private GameObject dropItemPrefabs;
     [SerializeField] private Vector3 dropOffest = new Vector3(0f, 0.5f, 0f);
     private bool isDead;
+
+
+    [SerializeField] private float deathDuration = 1f;
 
     void Start()
     {
@@ -26,13 +29,25 @@ public class EnemyHealth : MonoBehaviour
 
         if (currentHealth <= 0)
         {
-            Die();
+            StartCoroutine(Die());
+        }
+        else
+        {
+            EnemyAI enemyAI = GetComponent<EnemyAI>();
+            if (enemyAI != null) enemyAI.ReactToHit();
         }
     }
 
-    private void Die()                 //사망시 드롭 아이템을 생성 한다.
+    private IEnumerator Die()                 //사망시 드롭 아이템을 생성 한다.
     {
         isDead = true;
+
+        EnemyAI enemyAI = GetComponent<EnemyAI>();
+
+        if (enemyAI != null && enemyAI.StopForDeath())
+        {
+            yield return new WaitForSeconds(deathDuration);
+        }
 
         if (dropItemPrefabs != null)
         {
